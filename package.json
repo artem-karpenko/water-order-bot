@@ -12,7 +12,7 @@
     "start": "node --disable-warning=ExperimentalWarning dist/server.js",
     "dev": "npm run build && node --disable-warning=ExperimentalWarning --env-file=.env.dev dist/server.js",
     "deploy": "bash scripts/deploy.sh",
-    "clean": "rimraf dist",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -21,7 +21,6 @@
   "type": "commonjs",
   "devDependencies": {
     "@types/node": "^24.10.0",
-    "rimraf": "^6.1.2",
     "typescript": "^5.9.3"
   },
   "dependencies": {
