@@ -1,37 +1,18 @@
 /**
- * Logger Interface for Azure Functions
- *
- * Provides a unified logging interface that works with both Azure Functions context
- * and standard console logging for backward compatibility.
+ * Minimal logger used across the bot.
+ * Writes to stdout/stderr with an ISO timestamp, which `docker logs` picks up.
  */
 
-import { InvocationContext } from '@azure/functions';
-
-/**
- * Unified logger interface
- */
 export interface Logger {
   log(message: string, ...args: any[]): void;
   error(message: string, ...args: any[]): void;
   warn(message: string, ...args: any[]): void;
 }
 
-/**
- * Console-based logger (fallback for non-Azure environments)
- */
-export const consoleLogger: Logger = {
-  log: console.log,
-  error: console.error,
-  warn: console.warn,
-};
+const timestamp = () => new Date().toISOString();
 
-/**
- * Create a logger from Azure Functions InvocationContext
- */
-export function contextLogger(context: InvocationContext): Logger {
-  return {
-    log: (msg, ...args) => context.log(msg, ...args),
-    error: (msg, ...args) => context.error(msg, ...args),
-    warn: (msg, ...args) => context.warn(msg, ...args),
-  };
-}
+export const consoleLogger: Logger = {
+  log: (message, ...args) => console.log(`${timestamp()} ${message}`, ...args),
+  error: (message, ...args) => console.error(`${timestamp()} ERROR ${message}`, ...args),
+  warn: (message, ...args) => console.warn(`${timestamp()} WARN ${message}`, ...args),
+};

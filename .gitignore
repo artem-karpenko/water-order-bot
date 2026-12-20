@@ -4,12 +4,9 @@ dist/
 *.log
 .DS_Store
 .serverless/
-azure-deploy.temp.yaml
 
-# Azure Functions local settings (contains secrets)
+# Old Azure Functions local settings (contains secrets)
 local.settings.json
 
-# Deployment artifacts
-deploy*.zip
-azure-settings.json
-*.temp.yaml
+# Local SQLite order store
+data/

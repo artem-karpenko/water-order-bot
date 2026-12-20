@@ -1,19 +1,19 @@
 {
   "name": "water-order-bot",
   "version": "2.0.0",
-  "description": "Water Order Bot - Azure Functions Serverless",
-  "main": "dist/functions.js",
+  "description": "Water Order Bot - Telegram bot (Docker, long polling)",
+  "main": "dist/server.js",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "start": "func start",
-    "deploy": "npm run build && func azure functionapp publish water-order-bot-func --no-build",
-    "deploy:prod": "npm run build && rimraf node_modules && npm install --omit=dev && func azure functionapp publish water-order-bot-func --no-build && npm install",
-    "publish-settings": "func azure functionapp publish water-order-bot-func --publish-local-settings",
-    "clean": "rimraf dist",
+    "start": "node --disable-warning=ExperimentalWarning dist/server.js",
+    "dev": "npm run build && node --disable-warning=ExperimentalWarning --env-file=.env.dev dist/server.js",
+    "deploy": "bash scripts/deploy.sh",
+    "deploy:ps": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy.ps1",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -22,13 +22,9 @@
   "type": "commonjs",
   "devDependencies": {
     "@types/node": "^24.10.0",
-    "azure-functions-core-tools": "^4.0.5611",
-    "rimraf": "^6.1.2",
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@azure/data-tables": "^13.3.2",
-    "@azure/functions": "^4.0.0",
     "@googleapis/gmail": "^15.0.0",
     "google-auth-library": "^10.5.0",
     "telegraf": "^4.16.3"

@@ -1,5 +1,5 @@
 import { Telegraf, Markup } from 'telegraf';
-import { orderTracker } from './services/azureTableOrderTracker';
+import { orderTracker } from './services/orderTracker';
 import { Logger, consoleLogger } from './utils/logger';
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -13,14 +13,7 @@ const WHITELISTED_USER_IDS = process.env.WHITELISTED_USER_IDS
   ? process.env.WHITELISTED_USER_IDS.split(',').map(id => parseInt(id.trim()))
   : [];
 
-// Logger that can be injected from Azure Functions context
-let currentLogger: Logger = consoleLogger;
-
-export function setLogger(logger: Logger) {
-  currentLogger = logger;
-  // Also inject logger into orderTracker singleton
-  orderTracker.setLogger(logger);
-}
+const currentLogger: Logger = consoleLogger;
 
 currentLogger.log(`Whitelisted user IDs: ${WHITELISTED_USER_IDS.join(', ') || 'None (all users DENIED)'}`);
 currentLogger.log(`Email sender filter: ${process.env.EMAIL_SENDER_FILTER || 'NOT CONFIGURED'}`);
@@ -254,6 +247,5 @@ bot.action('confirm_order', async (ctx) => {
   }
 });
 
-// Export bot instance for use in Azure Functions
-// NOTE: Do NOT call bot.launch() - webhook mode only
+// Export bot instance; server.ts launches it with long polling
 export default bot;
