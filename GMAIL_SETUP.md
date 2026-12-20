@@ -110,27 +110,17 @@ Follow the instructions to get your refresh token.
 
 ## Step 5: Configure Environment Variables
 
-### For Local Development
+### Local development
 
-Add the following to your `local.settings.json` file:
+Add the values to `.env.dev` (copy `.env.example`; use a test bot token and your own email address):
 
-```json
-{
-  "IsEncrypted": false,
-  "Values": {
-    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
-    "FUNCTIONS_WORKER_RUNTIME": "node",
-    "GMAIL_CLIENT_ID": "your_client_id_here",
-    "GMAIL_CLIENT_SECRET": "your_client_secret_here",
-    "GMAIL_REFRESH_TOKEN": "your_refresh_token_here",
-    "EMAIL_SENDER_FILTER": "sender@example.com",
-    "EMAIL_ORDER_SUBJECT": "Water Order",
-    "EMAIL_ORDER_BODY": "Please deliver water",
-    "TELEGRAM_BOT_TOKEN": "your_telegram_bot_token",
-    "WHITELISTED_USER_IDS": "your_telegram_user_id",
-    "AZURE_STORAGE_CONNECTION_STRING": "your_storage_connection_string"
-  }
-}
+```bash
+GMAIL_CLIENT_ID=your_client_id_here
+GMAIL_CLIENT_SECRET=your_client_secret_here
+GMAIL_REFRESH_TOKEN=your_refresh_token_here
+EMAIL_SENDER_FILTER=sender@example.com
+EMAIL_ORDER_SUBJECT=Water Order
+EMAIL_ORDER_BODY=Please deliver water
 ```
 
 Replace:
@@ -139,40 +129,19 @@ Replace:
 - `your_refresh_token_here` with the refresh token you generated
 - `sender@example.com` with the email address you want to send orders to and monitor
 
-### For Azure Production
+### Production (VPS)
 
-Set the environment variables in Azure Function App:
-
-```bash
-az functionapp config appsettings set \
-  --name water-order-bot-func \
-  --resource-group yozh \
-  --settings \
-    GMAIL_CLIENT_ID=your_client_id \
-    GMAIL_CLIENT_SECRET=your_client_secret \
-    GMAIL_REFRESH_TOKEN=your_refresh_token \
-    EMAIL_SENDER_FILTER=sender@example.com \
-    EMAIL_ORDER_SUBJECT="Water Order" \
-    EMAIL_ORDER_BODY="Please deliver water"
-```
-
-See [DEPLOYMENT.md](DEPLOYMENT.md) for complete Azure deployment instructions.
+Put the same variables in `/opt/water-order-bot/.env` on the VPS and redeploy (`npm run deploy`). See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Step 6: Test the Feature
 
-1. Build and run the bot locally:
+1. Build and run the bot locally with your test bot:
    ```bash
    npm install
-   npm run build
-   npm start
+   npm run dev
    ```
 
-2. Set your Telegram bot webhook to the local endpoint (using ngrok):
-   ```bash
-   ngrok http 7071
-   curl -X POST "https://api.telegram.org/bot<YOUR_TOKEN>/setWebhook" \
-     -d "url=https://your-ngrok-url.ngrok.io/api/telegram-webhook"
-   ```
+2. The bot uses long polling, so no webhook or tunnel is needed.
 
 3. In Telegram, send `/start` to your bot
 4. Click the "Read latest email" button
@@ -201,4 +170,4 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for complete Azure deployment instructions.
 - Keep your Client Secret and Refresh Token confidential
 - The refresh token provides long-term access to your Gmail - store it securely
 - Consider using a dedicated Gmail account for the bot rather than your personal account
-- For production deployments, use secure secret management (Azure Key Vault, AWS Secrets Manager, etc.)
+- For production deployments, use secure secret management (for example a `chmod 600` env file on the server)
