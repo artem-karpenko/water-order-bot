@@ -24,7 +24,8 @@ npm install
 npm run build        # tsc -> dist/
 npm run dev          # build + run with .env.dev (use a TEST bot token and your own email)
 npm start            # run dist/server.js (used in Docker)
-DEPLOY_HOST=user@vps npm run deploy   # scp sources + docker compose up -d --build on the VPS
+DEPLOY_HOST=user@vps npm run deploy   # scp sources + docker compose up -d --build on the VPS (bash)
+.\scripts\deploy.ps1 -DeployHost user@vps   # same, from PowerShell (npm run deploy:ps)
 ```
 
 Running locally with the production token moves production traffic to the local machine (long polling), so always use a separate test bot.
@@ -41,7 +42,7 @@ On the VPS they live in `/opt/water-order-bot/.env` (chmod 600), loaded by Compo
 
 - `Dockerfile`: multi-stage `node:22-alpine`, runs as `node`, SQLite at `/data/orders.db`.
 - `docker-compose.yml`: builds on the server, `restart: unless-stopped`, volume `water-data:/data`, 256 MB limit, json-file log rotation.
-- `scripts/deploy.sh`: copies `Dockerfile .dockerignore docker-compose.yml package*.json tsconfig.json src` to `DEPLOY_DIR` (default `/opt/water-order-bot`) and rebuilds.
+- `scripts/deploy.sh` / `scripts/deploy.ps1` (same steps, bash / PowerShell): copy `Dockerfile .dockerignore docker-compose.yml package*.json tsconfig.json src` to `DEPLOY_DIR` (default `/opt/water-order-bot`) and rebuild.
 
 See `DEPLOYMENT.md` for setup, cutover from the old Azure Functions deployment, rollback and operations.
 

@@ -14,13 +14,20 @@ The bot runs as one container on the Hetzner VPS (CX23, x86-64), in its own Comp
 
    Values come from the old Azure Function App settings (`az functionapp config appsettings list -n water-order-bot-func -g yozh`) or your local `.env`. Not needed anymore: `AzureWebJobsStorage`, `FUNCTIONS_WORKER_RUNTIME`, `AZURE_STORAGE_CONNECTION_STRING`, `TELEGRAM_SECRET_TOKEN`.
 
-2. From your machine (Git Bash or WSL), copy the code and start it:
+2. From your machine, copy the code and start it. In PowerShell:
+
+   ```powershell
+   .\scripts\deploy.ps1 -DeployHost user@your-vps
+   # or: $env:DEPLOY_HOST = "user@your-vps"; npm run deploy:ps
+   ```
+
+   In Git Bash or WSL:
 
    ```bash
    DEPLOY_HOST=user@your-vps npm run deploy
    ```
 
-   `scripts/deploy.sh` copies the sources with `scp`, then runs `docker compose up -d --build` on the server. It never touches the server's `.env`.
+   Both scripts (`scripts/deploy.ps1`, `scripts/deploy.sh`) copy the sources with `scp`, then run `docker compose up -d --build` on the server. They never touch the server's `.env`. Set `DEPLOY_DIR` (or `-DeployDir`) to use a folder other than `/opt/water-order-bot`.
 
 ## Test before cutover
 
@@ -32,7 +39,7 @@ Do it between orders, when nothing is pending (an open order would not be carrie
 
 1. Note the current webhook: `curl https://api.telegram.org/bot<TOKEN>/getWebhookInfo`
 2. Stop Azure (webhook and timer): `az functionapp stop -n water-order-bot-func -g yozh`
-3. Put the production `.env` on the VPS and deploy (`npm run deploy`). On start, the bot deletes the webhook (keeping queued updates) and starts long polling.
+3. Put the production `.env` on the VPS and deploy (`.\scripts\deploy.ps1` or `npm run deploy`). On start, the bot deletes the webhook (keeping queued updates) and starts long polling.
 4. Verify: `getWebhookInfo` shows an empty URL, `/start` answers, and `docker logs water-order-bot` shows "Bot started with long polling".
 
 ## Rollback

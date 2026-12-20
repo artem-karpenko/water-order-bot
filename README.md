@@ -32,8 +32,12 @@ Use a **test bot** from [@BotFather](https://t.me/botfather) and your **own emai
 
 The bot runs on the Hetzner VPS with Docker Compose in `/opt/water-order-bot`, next to the other bot. Deploy with:
 
+```powershell
+.\scripts\deploy.ps1 -DeployHost user@your-vps    # PowerShell
+```
+
 ```bash
-DEPLOY_HOST=user@your-vps npm run deploy
+DEPLOY_HOST=user@your-vps npm run deploy          # Git Bash / WSL
 ```
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for first-time setup, cutover from Azure, and operations.

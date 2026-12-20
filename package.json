@@ -12,6 +12,7 @@
     "start": "node --disable-warning=ExperimentalWarning dist/server.js",
     "dev": "npm run build && node --disable-warning=ExperimentalWarning --env-file=.env.dev dist/server.js",
     "deploy": "bash scripts/deploy.sh",
+    "deploy:ps": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy.ps1",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
